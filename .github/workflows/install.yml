@@ -9,7 +9,12 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: '1'
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Locate Homebrew on the hosted runner
         shell: bash
         run: |
@@ -27,9 +32,13 @@ jobs:
         run: |
           set -eu
           brew tap paraphern/rugsnare
+          # Test the candidate formula, not the current default branch of the tap.
+          cp "$GITHUB_WORKSPACE/Formula/rugsnare.rb" "$(brew --repository paraphern/rugsnare)/Formula/rugsnare.rb"
           brew install paraphern/rugsnare/rugsnare
           brew test paraphern/rugsnare/rugsnare
-          rugsnare --version
+          expected=$(sed -n 's/.*rugsnare-\([0-9][0-9.]*\)\.tgz.*/\1/p' "$GITHUB_WORKSPACE/Formula/rugsnare.rb")
+          test -n "$expected"
+          test "$(rugsnare --version)" = "rugsnare $expected"
           python3 - <<'PY'
           import json
           import subprocess
