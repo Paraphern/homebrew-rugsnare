@@ -36,7 +36,7 @@ jobs:
           cp "$GITHUB_WORKSPACE/Formula/rugsnare.rb" "$(brew --repository paraphern/rugsnare)/Formula/rugsnare.rb"
           brew install paraphern/rugsnare/rugsnare
           brew test paraphern/rugsnare/rugsnare
-          expected=$(sed -n 's/.*rugsnare-\([0-9][0-9.]*\)\.tgz.*/\1/p' "$GITHUB_WORKSPACE/Formula/rugsnare.rb")
+          expected=$(sed -n 's/^[[:space:]]*url[[:space:]].*rugsnare-\([0-9][0-9.]*\)\.tgz.*/\1/p' "$GITHUB_WORKSPACE/Formula/rugsnare.rb")
           test -n "$expected"
           test "$(rugsnare --version)" = "rugsnare $expected"
           python3 - <<'PY'
