@@ -1,9 +1,9 @@
 class Rugsnare < Formula
   desc "Detect changes to MCP tool contracts"
   homepage "https://rugsnare.com/"
-  url "https://registry.npmjs.org/rugsnare/-/rugsnare-1.7.3.tgz"
-  mirror "https://github.com/Paraphern/rugsnare/releases/download/v1.7.3/rugsnare-1.7.3.tgz"
-  sha256 "45cb45e3b44f34e1899573871479fa2756b96c6538a8ebeb5009ebbaa033bcba"
+  url "https://registry.npmjs.org/rugsnare/-/rugsnare-1.8.0.tgz"
+  mirror "https://github.com/Paraphern/rugsnare/releases/download/v1.8.0/rugsnare-1.8.0.tgz"
+  sha256 "30256ed8aeeba989e30a828b45f6afbbd7706a703074aa728994c1f93fb04eca"
   license "Apache-2.0"
 
   depends_on "node"
