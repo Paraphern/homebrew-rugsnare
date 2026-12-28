@@ -1,5 +1,9 @@
 name: Verify Homebrew installation
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -12,7 +16,7 @@ jobs:
     env:
       HOMEBREW_NO_AUTO_UPDATE: '1'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
       - name: Locate Homebrew on the hosted runner
@@ -29,16 +33,20 @@ jobs:
             exit 1
           fi
       - name: Install and test the tap
+        id: install
+        shell: bash
         run: |
-          set -eu
+          set -euo pipefail
           brew tap paraphern/rugsnare
-          # Test the candidate formula, not the current default branch of the tap.
+          # Exercise the formula from this checkout.
           cp "$GITHUB_WORKSPACE/Formula/rugsnare.rb" "$(brew --repository paraphern/rugsnare)/Formula/rugsnare.rb"
           brew install paraphern/rugsnare/rugsnare
           brew test paraphern/rugsnare/rugsnare
           expected=$(sed -n 's/^[[:space:]]*url[[:space:]].*rugsnare-\([0-9][0-9.]*\)\.tgz.*/\1/p' "$GITHUB_WORKSPACE/Formula/rugsnare.rb")
           test -n "$expected"
           test "$(rugsnare --version)" = "rugsnare $expected"
+          echo "version=$expected" >> "$GITHUB_OUTPUT"
+          echo "Homebrew CLI version $expected"
           python3 - <<'PY'
           import json
           import subprocess
@@ -51,6 +59,19 @@ jobs:
           wire = "".join(json.dumps(message) + "\n" for message in messages)
           reply = subprocess.run(["rugsnare","mcp"], input=wire, text=True, capture_output=True, timeout=20, check=True)
           results = {r["id"]: r["result"] for r in map(json.loads, reply.stdout.splitlines())}
-          assert results[1]["serverInfo"]["version"] in subprocess.check_output(["rugsnare", "--version"],text=True)
+          version = subprocess.check_output(["rugsnare", "--version"], text=True).strip()
+          assert "rugsnare " + results[1]["serverInfo"]["version"] == version
           assert sorted(t["name"] for t in results[2]["tools"]) == ["drift_feed_status", "pins_report"]
           PY
+      - name: Verify the npm archive with the installed CLI
+        env:
+          VERSION: ${{ steps.install.outputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          archive="rugsnare-$VERSION.tgz"
+          curl -fsSL --retry 4 --max-time 60 "https://registry.npmjs.org/rugsnare/-/$archive" -o "$archive"
+          expected=$(awk '/^  sha256 /{gsub(/"/,"",$2); print $2}' "$GITHUB_WORKSPACE/Formula/rugsnare.rb")
+          test "$(shasum -a 256 "$archive" | cut -d ' ' -f1)" = "$expected"
+          rugsnare verify "$archive" --version "$VERSION"
