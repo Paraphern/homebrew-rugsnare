@@ -1,9 +1,9 @@
 class Rugsnare < Formula
   desc "Detect changes to MCP tool contracts"
   homepage "https://rugsnare.com/"
-  url "https://registry.npmjs.org/rugsnare/-/rugsnare-1.8.0.tgz"
-  mirror "https://github.com/Paraphern/rugsnare/releases/download/v1.8.0/rugsnare-1.8.0.tgz"
-  sha256 "30256ed8aeeba989e30a828b45f6afbbd7706a703074aa728994c1f93fb04eca"
+  url "https://registry.npmjs.org/rugsnare/-/rugsnare-1.10.1.tgz"
+  mirror "https://github.com/Paraphern/rugsnare/releases/download/v1.10.1/rugsnare-1.10.1.tgz"
+  sha256 "624871db45cd10623d84088950ab197bdb6ba133db61ef861ef6b84802c94214"
   license "Apache-2.0"
 
   depends_on "node"
@@ -18,5 +18,6 @@ class Rugsnare < Formula
 
   test do
     assert_equal "rugsnare #{version}", shell_output("#{bin}/rugsnare --version").strip
+    assert_match "rugsnare verify", shell_output("#{bin}/rugsnare --help")
   end
 end
